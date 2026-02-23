@@ -1,52 +1,96 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { Menu, X, Phone, MapPin, Mail, Facebook, Instagram, Twitter } from 'lucide-react';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const handleScroll = () => {
+            setScrolled(window.scrollY > 20);
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    const handleNavClick = (href) => {
+        setIsOpen(false);
+        if (href.startsWith('#')) {
+            if (location.pathname !== '/') {
+                navigate('/');
+                setTimeout(() => {
+                    const element = document.querySelector(href);
+                    if (element) element.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+            } else {
+                const element = document.querySelector(href);
+                if (element) element.scrollIntoView({ behavior: 'smooth' });
+            }
+        } else {
+            navigate(href);
+        }
+    };
 
     const navLinks = [
-        { name: 'Home', href: '#home' },
+        { name: 'Home', href: '/' },
         { name: 'About', href: '#about' },
-        { name: 'Products', href: '#products' },
+        { name: 'All Products', href: '/products' },
         { name: 'Contact', href: '#contact' },
     ];
 
     return (
-        <nav className="bg-white shadow-md fixed w-full z-50">
+        <nav className={`fixed w-full z-50 transition-all duration-500 ease-in-out ${scrolled
+            ? 'bg-white/90 backdrop-blur-xl shadow-glass py-3'
+            : 'bg-gradient-to-b from-black/80 to-transparent py-5'
+            }`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between h-20">
-                    <div className="flex items-center">
-                        <a href="#" className="flex-shrink-0 flex items-center">
-                            <span className="text-2xl font-bold text-primary">SLS</span>
-                            <span className="ml-2 text-xl font-semibold text-gray-800">Motors</span>
-                        </a>
+                <div className="flex justify-between items-center h-20">
+                    <div className="flex items-center flex-shrink-0">
+                        <Link to="/" className="flex items-center gap-3 group">
+                            <div className="bg-white p-1.5 rounded-xl shadow-sm">
+                                <img src="/logo.png" alt="SLS Motors Logo" className="h-12 w-auto object-contain" />
+                            </div>
+                            <div className={`flex flex-col ${scrolled ? 'text-gray-900' : 'text-white'}`}>
+                                <span className="text-2xl font-bold font-heading leading-none tracking-tight group-hover:text-primary transition-colors">MOTORS</span>
+                                <span className="text-[10px] font-semibold tracking-[0.2em] opacity-70">GENUINE AUTO PARTS</span>
+                            </div>
+                        </Link>
                     </div>
 
                     <div className="hidden md:flex items-center space-x-8">
                         {navLinks.map((link) => (
-                            <a
+                            <button
                                 key={link.name}
-                                href={link.href}
-                                className="text-gray-600 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                                onClick={() => handleNavClick(link.href)}
+                                className={`text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-primary after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left ${scrolled
+                                    ? 'text-gray-700 hover:text-primary'
+                                    : location.pathname === '/' && !scrolled
+                                        ? 'text-white/90 hover:text-white'
+                                        : 'text-gray-900 hover:text-primary'
+                                    }`}
                             >
                                 {link.name}
-                            </a>
+                            </button>
                         ))}
                         <a
                             href="tel:+919100042299"
-                            className="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-md text-sm font-medium flex items-center transition-colors"
+                            className="bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-primary/30 flex items-center transition-all hover:scale-105 active:scale-95"
                         >
                             <Phone className="w-4 h-4 mr-2" />
-                            Call Now
+                            <span>+91 91000 42299</span>
                         </a>
                     </div>
 
                     <div className="md:hidden flex items-center">
                         <button
                             onClick={() => setIsOpen(!isOpen)}
-                            className="text-gray-600 hover:text-gray-900 focus:outline-none"
+                            className={`p-2 rounded-lg transition-colors ${scrolled ? 'text-gray-900 hover:bg-gray-100' : 'text-white hover:bg-white/10'
+                                }`}
                         >
-                            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                            {isOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
                         </button>
                     </div>
                 </div>
@@ -54,25 +98,25 @@ const Navbar = () => {
 
             {/* Mobile menu */}
             {isOpen && (
-                <div className="md:hidden bg-white border-t">
-                    <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <div className="md:hidden absolute top-full left-0 w-full bg-white shadow-2xl border-t border-gray-100 animate-in slide-in-from-top-5 duration-200">
+                    <div className="px-5 pt-4 pb-8 space-y-3">
                         {navLinks.map((link) => (
-                            <a
+                            <button
                                 key={link.name}
-                                href={link.href}
-                                onClick={() => setIsOpen(false)}
-                                className="text-gray-600 hover:text-primary block px-3 py-2 rounded-md text-base font-medium"
+                                onClick={() => handleNavClick(link.href)}
+                                className="text-gray-600 hover:text-primary hover:bg-gray-50 block px-4 py-3 rounded-xl text-lg font-medium w-full text-left transition-all active:scale-[0.98]"
                             >
                                 {link.name}
-                            </a>
+                            </button>
                         ))}
-                        <a
-                            href="tel:+919100042299"
-                            className="bg-primary text-white block px-3 py-2 rounded-md text-base font-medium flex items-center justify-center mt-4"
-                        >
-                            <Phone className="w-4 h-4 mr-2" />
-                            Call Now
-                        </a>
+                        <div className="pt-4 mt-4 border-t border-gray-100">
+                            <a
+                                href="tel:+919100042299"
+                                className="bg-primary text-white block w-full text-center py-4 rounded-xl text-lg font-bold shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform"
+                            >
+                                Call Now
+                            </a>
+                        </div>
                     </div>
                 </div>
             )}
@@ -86,7 +130,12 @@ const Footer = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div>
-                        <h3 className="text-2xl font-bold text-primary mb-4">SLS Motors</h3>
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="bg-white p-1.5 rounded-lg">
+                                <img src="/logo.png" alt="SLS Motors Logo" className="h-10 w-auto object-contain" />
+                            </div>
+                            <h3 className="text-2xl font-bold text-primary">SLS Motors</h3>
+                        </div>
                         <p className="text-gray-400 mb-4">
                             Your trusted destination for genuine automobile spare parts and lubricants in Hyderabad.
                         </p>
@@ -106,10 +155,10 @@ const Footer = () => {
                     <div>
                         <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
                         <ul className="space-y-2">
-                            <li><a href="#home" className="text-gray-400 hover:text-white transition-colors">Home</a></li>
-                            <li><a href="#about" className="text-gray-400 hover:text-white transition-colors">About Us</a></li>
-                            <li><a href="#products" className="text-gray-400 hover:text-white transition-colors">Products</a></li>
-                            <li><a href="#contact" className="text-gray-400 hover:text-white transition-colors">Contact</a></li>
+                            <li><Link to="/" className="text-gray-400 hover:text-white transition-colors">Home</Link></li>
+                            <li><Link to="/" onClick={() => setTimeout(() => document.getElementById('about')?.scrollIntoView(), 100)} className="text-gray-400 hover:text-white transition-colors">About Us</Link></li>
+                            <li><Link to="/products" className="text-gray-400 hover:text-white transition-colors">Products</Link></li>
+                            <li><Link to="/" onClick={() => setTimeout(() => document.getElementById('contact')?.scrollIntoView(), 100)} className="text-gray-400 hover:text-white transition-colors">Contact</Link></li>
                         </ul>
                     </div>
 
@@ -151,7 +200,7 @@ const Layout = ({ children }) => {
     return (
         <div className="flex flex-col min-h-screen">
             <Navbar />
-            <main className="flex-grow pt-20">
+            <main className="flex-grow">
                 {children}
             </main>
             <Footer />

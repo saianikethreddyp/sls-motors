@@ -89,13 +89,25 @@ const Contact = () => {
                     {/* Contact Form */}
                     <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
                         <h3 className="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h3>
-                        <form className="space-y-6">
+                        <form
+                            action="https://formsubmit.co/slsmotors.sls@gmail.com"
+                            method="POST"
+                            className="space-y-6"
+                        >
+                            {/* FormSubmit Configuration */}
+                            <input type="hidden" name="_subject" value="New Inquiry from SLS Motors Website" />
+                            <input type="hidden" name="_captcha" value="false" />
+                            <input type="hidden" name="_template" value="table" />
+                            <input type="hidden" name="_next" value="https://slsmotors.in/contact?success=true" />
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Name</label>
                                     <input
                                         type="text"
                                         id="name"
+                                        name="name"
+                                        required
                                         className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-primary focus:border-primary outline-none transition-colors"
                                         placeholder="Your Name"
                                     />
@@ -105,6 +117,8 @@ const Contact = () => {
                                     <input
                                         type="tel"
                                         id="phone"
+                                        name="phone"
+                                        required
                                         className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-primary focus:border-primary outline-none transition-colors"
                                         placeholder="Your Phone"
                                     />
@@ -116,6 +130,8 @@ const Contact = () => {
                                 <input
                                     type="email"
                                     id="email"
+                                    name="email"
+                                    required
                                     className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-primary focus:border-primary outline-none transition-colors"
                                     placeholder="your@email.com"
                                 />
@@ -125,13 +141,14 @@ const Contact = () => {
                                 <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
                                 <select
                                     id="subject"
+                                    name="subject"
                                     className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-primary focus:border-primary outline-none transition-colors bg-white"
                                 >
-                                    <option value="">Select a topic</option>
-                                    <option value="spare-parts">Spare Parts Inquiry</option>
-                                    <option value="lubricants">Lubricants & Oils</option>
-                                    <option value="service">Service Request</option>
-                                    <option value="other">Other</option>
+                                    <option value="General Inquiry">Select a topic</option>
+                                    <option value="Spare Parts Inquiry">Spare Parts Inquiry</option>
+                                    <option value="Lubricants & Oils">Lubricants & Oils</option>
+                                    <option value="Service Request">Service Request</option>
+                                    <option value="Other">Other</option>
                                 </select>
                             </div>
 
@@ -139,7 +156,9 @@ const Contact = () => {
                                 <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">Message</label>
                                 <textarea
                                     id="message"
+                                    name="message"
                                     rows="4"
+                                    required
                                     className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-primary focus:border-primary outline-none transition-colors resize-none"
                                     placeholder="How can we help you?"
                                 ></textarea>

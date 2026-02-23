@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
-import Hero from './components/Hero';
-import About from './components/About';
-import Products from './components/Products';
-import Contact from './components/Contact';
-import SEO from './components/SEO';
+
+// Lazy load pages for better performance
+const Home = lazy(() => import('./pages/Home'));
+const ProductsPage = lazy(() => import('./pages/ProductsPage'));
 
 function App() {
   const structuredData = {
@@ -46,21 +46,25 @@ function App() {
   };
 
   return (
-    <Layout>
-      <SEO
-        title="SLS Motors - Genuine Car Spare Parts & Lubricants in Hyderabad"
-        description="Best car spare parts shop in Hyderabad. We supply genuine automobile parts, oils, and lubricants in LBNagar, Uppal, Nagole, and Ibrahimpatnam."
-        keywords="SLS Motors, car spare parts, automobile parts, car oils, lubricants, Hyderabad, LBNagar, Uppal, Nagole, Ibrahimpatnam, genuine spare parts"
-        canonical="https://slsmotors.in"
-      />
-      <script type="application/ld+json">
-        {JSON.stringify(structuredData)}
-      </script>
-      <Hero />
-      <About />
-      <Products />
-      <Contact />
-    </Layout>
+    <Router>
+      <Layout>
+        {/* Valid structured data for SEO */}
+        <script type="application/ld+json">
+          {JSON.stringify(structuredData)}
+        </script>
+
+        <Suspense fallback={
+          <div className="flex justify-center items-center min-h-screen bg-gray-50">
+            <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary"></div>
+          </div>
+        }>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/products" element={<ProductsPage />} />
+          </Routes>
+        </Suspense>
+      </Layout>
+    </Router>
   );
 }
 
